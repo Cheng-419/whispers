@@ -1,0 +1,1664 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes, viewport-fit=cover">
+  <title>whispers · 永久在线</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Inter:wght@300;400&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blood: #b45050; --deep: #4a1515; --bg: #0a0505; --pale: #eadbcb;
+      --bubble-him: #1e1212; --bubble-user: #15232e; --online-green: #4ade80;
+      --chat-height: 340px;
+    }
+    body {
+      font-family: 'Inter', 'Noto Serif SC', sans-serif;
+      background: radial-gradient(circle at 30% 35%, #1a0c0c 0%, #050101 100%);
+      color: var(--pale); min-height: 100vh; min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0.8rem; margin: 0; cursor: default; transition: background 0.8s;
+      overflow-x: hidden; position: fixed; top: 0; left: 0; width: 100%; height: 100%; height: 100dvh;
+    }
+    #noise {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .vignette {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.75) 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .page {
+      position: relative; z-index: 10; width: 100%; max-width: 500px;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .page.active { display: flex; }
+    .landing-card {
+      background: rgba(14,6,6,0.7); backdrop-filter: blur(12px);
+      border: 1px solid rgba(176,78,78,0.3); border-radius: 3rem 1rem 3rem 1rem;
+      padding: 2.8rem 2rem; text-align: center; width: 100%;
+      box-shadow: 0 35px 60px rgba(0,0,0,0.8), inset 0 0 45px rgba(80,15,15,0.3);
+    }
+    .app-icon {
+      width: 100px; height: 100px; margin: 0 auto 1.5rem; border-radius: 28px;
+      background: radial-gradient(circle at 30% 35%, #3a1818, #0e0303);
+      border: 1.8px solid #b45050; box-shadow: 0 0 50px rgba(170,40,40,0.65);
+      display: flex; align-items: center; justify-content: center;
+      animation: iconFloat 4s infinite ease-in-out;
+    }
+    @keyframes iconFloat { 0%{transform:translateY(0);} 50%{transform:translateY(-6px);} 100%{transform:translateY(0);} }
+    .eye-graphic {
+      width: 48px; height: 28px; background: radial-gradient(ellipse at center, #2b0707 0%, #000 80%);
+      border-radius: 0 100% 0 100%; transform: rotate(-38deg); position: relative;
+    }
+    .eye-graphic::after {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 14px; height: 14px;
+      background: #d45c5c; border-radius: 50%; transform: translate(-50%, -50%);
+      box-shadow: 0 0 20px #ff4d4d; transition: transform 0.15s ease-out;
+    }
+    .app-name { font-weight: 300; font-size: 1.8rem; letter-spacing: 0.5em; color: #e8d4c0; text-shadow: 0 0 22px #631e1e; margin-bottom: 0.5rem; }
+    .app-version { font-size: 0.7rem; color: rgba(232,224,216,0.4); letter-spacing: 0.4em; margin-bottom: 2.2rem; }
+    .start-btn {
+      background: rgba(176,78,78,0.15); border: 1.4px solid #b45050; color: #f0e2d2;
+      font-family: inherit; font-size: 0.95rem; padding: 0.75rem 2.8rem; border-radius: 3rem;
+      letter-spacing: 0.2em; backdrop-filter: blur(12px); cursor: pointer; transition: 0.3s;
+    }
+    .start-btn:hover { background: #b45050; color: #fff; box-shadow: 0 0 35px #b45050; }
+    .chat-container {
+      background: rgba(14,6,6,0.65); backdrop-filter: blur(12px);
+      border: 1px solid rgba(176,78,78,0.3); border-radius: 2.8rem 0.8rem 2.8rem 0.8rem;
+      padding: 1.4rem 1.2rem; width: 100%; display: flex; flex-direction: column; gap: 1rem;
+      box-shadow: 0 35px 55px rgba(0,0,0,0.8); transition: transform 0.15s ease; height: auto;
+    }
+    .chat-header { display: flex; align-items: center; justify-content: space-between; padding: 0 0.3rem; }
+    .chat-header-left { display: flex; align-items: center; gap: 0.7rem; }
+    .chat-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #331515, #0a0202);
+      border: 1.6px solid #b45050; box-shadow: 0 0 28px rgba(160,30,30,0.7);
+      display: flex; align-items: center; justify-content: center;
+      animation: avatarPulse 3s infinite; position: relative;
+    }
+    @keyframes avatarPulse { 0%{box-shadow:0 0 28px rgba(160,30,30,0.6);} 50%{box-shadow:0 0 48px rgba(210,50,50,0.8);} 100%{box-shadow:0 0 28px rgba(160,30,30,0.6);} }
+    .small-eye {
+      width: 28px; height: 16px; background: radial-gradient(ellipse at center, #2b0707 0%, #000 80%);
+      border-radius: 0 100% 0 100%; transform: rotate(-35deg); position: relative;
+    }
+    .small-eye::after {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px;
+      background: #d65b5b; border-radius: 50%; transform: translate(-50%, -50%);
+      box-shadow: 0 0 14px #ff4d4d; transition: transform 0.15s ease-out;
+    }
+    .chat-name-row { display: flex; flex-direction: column; }
+    .chat-name { font-size: 1rem; font-weight: 300; letter-spacing: 0.2em; color: #ddcebc; }
+    .online-status { font-size: 0.65rem; color: var(--online-green); letter-spacing: 0.1em; display: flex; align-items: center; gap: 0.25rem; }
+    .online-dot { width: 6px; height: 6px; background: var(--online-green); border-radius: 50%; box-shadow: 0 0 8px var(--online-green); animation: dotPulse 2s infinite; }
+    @keyframes dotPulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .memory-btn {
+      background: rgba(176,78,78,0.2); border: 1px solid rgba(176,78,78,0.5);
+      color: #c9a9a9; width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1rem; transition: 0.3s; position: relative;
+      text-decoration: none;
+    }
+    .memory-btn:hover { background: rgba(176,78,78,0.5); color: #fff; box-shadow: 0 0 18px rgba(176,78,78,0.5); }
+    .memory-badge {
+      position: absolute; top: -2px; right: -2px; width: 16px; height: 16px;
+      background: var(--blood); border-radius: 50%; font-size: 0.55rem;
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .chat-window {
+      background: rgba(0,0,0,0.35); border-radius: 1.8rem; padding: 1.2rem 0.8rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+      height: var(--chat-height); min-height: var(--chat-height); max-height: var(--chat-height);
+      overflow-y: auto; border: 1px solid rgba(176,78,78,0.2); flex-shrink: 0;
+      will-change: scroll-position;
+    }
+    .message {
+      max-width: 82%; padding: 0.7rem 1.1rem; font-size: 0.9rem; line-height: 1.6;
+      word-break: break-word; opacity: 0; transform: translateY(8px);
+      animation: msgIn 0.4s ease forwards; border-radius: 1.1rem 0.3rem 1.1rem 0.3rem;
+    }
+    @keyframes msgIn { to { opacity: 1; transform: translateY(0); } }
+    .message.him { align-self: flex-start; background: #1e1313; border: 1px solid rgba(176,78,78,0.45); color: #f0e3d5; border-radius: 0.3rem 1.2rem 1.2rem 1.2rem; }
+    .message.user { align-self: flex-end; background: #1c2732; border: 1px solid rgba(120,140,160,0.45); color: #d9e2ec; text-align: right; border-radius: 1.2rem 0.3rem 1.2rem 1.2rem; }
+    .highlight { color: #db7e7e; font-weight: 600; }
+    .whisper { color: #b7a392; font-style: italic; opacity: 0.75; }
+    .input-row {
+      display: flex; background: rgba(20,10,10,0.7); border: 1px solid rgba(176,78,78,0.4);
+      border-radius: 2.5rem; padding: 0.2rem 0.2rem 0.2rem 1.4rem; backdrop-filter: blur(12px); flex-shrink: 0;
+    }
+    .input-row:focus-within { border-color: #c45a5a; box-shadow: 0 0 25px rgba(190,60,60,0.4); }
+    #chat-input { flex: 1; background: transparent; border: none; padding: 0.85rem 0; font-family: inherit; font-size: 0.9rem; color: #f2e5d8; outline: none; }
+    #chat-input::placeholder { color: rgba(210,190,170,0.4); font-style: italic; }
+    input, button { outline: none !important; -webkit-tap-highlight-color: transparent; }
+    .send-btn {
+      background: rgba(176,78,78,0.25); border: none; height: 34px; padding: 0 0.8rem;
+      border-radius: 1.5rem; color: #eed7c5; font-size: 0.7rem; cursor: pointer;
+      border: 1px solid rgba(176,78,78,0.6); transition: 0.3s;
+      display: flex; align-items: center; justify-content: center;
+      letter-spacing: 0.12em; white-space: nowrap; margin: auto 0;
+    }
+    .send-btn:hover { background: #b45050; color: white; box-shadow: 0 0 22px #b45050; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(12px); z-index: 999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s; transform: translateZ(0); will-change: opacity; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-box { background: #1c1010; border: 1px solid #b45a5a; border-radius: 2.4rem 0.6rem 2.4rem 0.6rem; padding: 2rem 1.8rem; max-width: 360px; width: 85%; text-align: center; box-shadow: 0 0 70px rgba(160,40,40,0.5); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); max-height: 80vh; overflow-y: auto; }
+    .active .modal-box { transform: scale(1); }
+    .modal-icon { font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.8; }
+    .modal-title { font-size: 1.2rem; margin-bottom: 1rem; color: #f7e3d3; letter-spacing: 0.05em; }
+    .modal-body { font-size: 0.9rem; line-height: 1.9; color: #cfbcab; margin-bottom: 1.8rem; }
+    .modal-btn { background: transparent; border: 1px solid #c45a5a; color: #ecd9c9; padding: 0.7rem 2rem; border-radius: 2rem; font-family: inherit; cursor: pointer; width: 100%; transition: 0.3s; }
+    .modal-btn:hover { background: #b04a4a; color: white; box-shadow: 0 0 20px #b04a4a; }
+    .memory-list { text-align: left; max-height: 250px; overflow-y: auto; padding-right: 0.5rem; }
+    .memory-item { padding: 0.6rem 0.8rem; margin-bottom: 0.4rem; background: rgba(176,78,78,0.1); border-left: 2px solid var(--blood); border-radius: 0 0.5rem 0.5rem 0; font-size: 0.8rem; color: #cfbcab; }
+    .context-indicator { font-size: 0.6rem; color: rgba(180,80,80,0.6); text-align: right; margin-top: 0.2rem; font-style: italic; }
+
+    .heart-modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(12px);
+      z-index: 1000; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.6s ease;
+      transform: translateZ(0); will-change: opacity;
+    }
+    .heart-modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .heart-modal-box {
+      background: linear-gradient(145deg, #1f1015 0%, #150a0d 100%);
+      border: 2px solid rgba(255,105,135,0.6); border-radius: 2.5rem 0.8rem 2.5rem 0.8rem;
+      padding: 2.5rem 2rem; max-width: 380px; width: 85%; text-align: center;
+      box-shadow: 0 0 80px rgba(255,80,120,0.4), 0 0 150px rgba(255,60,100,0.2);
+      transform: scale(0.85); transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+      position: relative;
+    }
+    .heart-modal-overlay.active .heart-modal-box { transform: scale(1); }
+
+    .heart-modal-box.intense {
+      max-width: 280px;
+      padding: 1.6rem 1.4rem;
+      background: rgba(20,8,10,0.75);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,105,135,0.45);
+      box-shadow: 0 0 50px rgba(255,60,100,0.25), 0 0 100px rgba(255,40,80,0.1);
+      border-radius: 1.8rem 0.5rem 1.8rem 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .heart-modal-box.intense::before {
+      content: '';
+      position: absolute;
+      top: -20%; left: -20%; width: 140%; height: 140%;
+      background: radial-gradient(ellipse at center, rgba(180,40,40,0.12) 0%, rgba(120,20,20,0.04) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: redMistDrift 8s ease-in-out infinite;
+    }
+    @keyframes redMistDrift {
+      0%{transform:translate(0,0) scale(1); opacity:0.6;}
+      33%{transform:translate(3%,-2%) scale(1.03); opacity:0.8;}
+      66%{transform:translate(-2%,1%) scale(0.98); opacity:0.5;}
+      100%{transform:translate(0,0) scale(1); opacity:0.6;}
+    }
+    .heart-modal-box.intense > * { position: relative; z-index: 1; }
+    .heart-modal-box.intense .heart-sparkle { display: none; }
+
+    .shy-eye-container {
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.8rem; position: relative; z-index: 1;
+    }
+    .shy-eye {
+      width: 56px; height: 34px;
+      background: radial-gradient(ellipse at center, #2b0707 0%, #000 80%);
+      border-radius: 0 100% 0 100%;
+      transform: rotate(-38deg);
+      position: relative;
+      animation: shyEyeFloat 3s ease-in-out infinite;
+    }
+    .shy-eye::after {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      width: 16px; height: 16px;
+      background: #d65b5b; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 22px #ff4d4d, 0 0 40px rgba(255,60,80,0.5);
+      animation: shyPupilDodge 2.5s ease-in-out infinite;
+    }
+    @keyframes shyEyeFloat {
+      0%{transform:rotate(-38deg) translateY(0);}
+      50%{transform:rotate(-38deg) translateY(-5px);}
+      100%{transform:rotate(-38deg) translateY(0);}
+    }
+    @keyframes shyPupilDodge {
+      0%{transform:translate(-50%,-50%) scale(1); opacity:1;}
+      20%{transform:translate(-50%,-50%) scale(0.7); opacity:0.5;}
+      40%{transform:translate(-50%,-50%) scale(1.1) translateX(2px); opacity:0.9;}
+      60%{transform:translate(-50%,-50%) scale(0.8) translateX(-2px); opacity:0.6;}
+      80%{transform:translate(-50%,-50%) scale(1.05); opacity:0.85;}
+      100%{transform:translate(-50%,-50%) scale(1); opacity:1;}
+    }
+
+    .heart-modal-box .beating-heart { font-size: 4rem; margin-bottom: 1.2rem; }
+    .heart-modal-box.intense .beating-heart { display: none; }
+    .heart-modal-box.intense .shy-eye-container { display: flex; }
+    .heart-modal-box:not(.intense) .shy-eye-container { display: none; }
+    .heart-modal-box.intense .heart-modal-title { display: none; }
+    .heart-modal-box.intense .heart-modal-body {
+      font-size: 0.8rem; line-height: 1.8; color: #e8c4d0; margin-bottom: 1.2rem;
+    }
+    .heart-modal-box.intense .heart-modal-btn {
+      font-size: 0.8rem; padding: 0.55rem 1.5rem;
+    }
+
+    .beating-heart {
+      display: inline-block;
+      animation: heartBeat 0.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 30px rgba(255,80,120,0.9)) drop-shadow(0 0 60px rgba(255,100,140,0.6));
+      color: #ff6b8a;
+    }
+    @keyframes heartBeat {
+      0%{transform:scale(1);} 15%{transform:scale(1.25);} 30%{transform:scale(1);}
+      45%{transform:scale(1.18);} 60%{transform:scale(1);} 100%{transform:scale(1);}
+    }
+    .heart-sparkle {
+      position: absolute; width: 4px; height: 4px; background: #ffb3c6;
+      border-radius: 50%; animation: sparkleFloat 2s ease-in-out infinite;
+      box-shadow: 0 0 8px #ff8da1, 0 0 15px #ff6b8a;
+    }
+    @keyframes sparkleFloat {
+      0%{transform:translateY(0) scale(1); opacity:1;}
+      100%{transform:translateY(-60px) scale(0.3); opacity:0;}
+    }
+    .heart-modal-title { font-size: 1.4rem; margin-bottom: 0.8rem; color: #ffb3c6; letter-spacing: 0.08em; }
+    .heart-modal-body { font-size: 0.9rem; line-height: 1.9; color: #e8c4d0; margin-bottom: 1.8rem; }
+    .heart-modal-btn {
+      background: rgba(255,105,135,0.2); border: 1.5px solid rgba(255,105,135,0.7);
+      color: #ffb3c6; padding: 0.8rem 2.2rem; border-radius: 2.5rem;
+      font-family: inherit; cursor: pointer; width: 100%; transition: 0.3s;
+      font-size: 0.95rem; letter-spacing: 0.1em;
+    }
+    .heart-modal-btn:hover { background: rgba(255,80,120,0.4); color: #fff; box-shadow: 0 0 35px rgba(255,80,120,0.5); }
+
+    .rage-modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(14px);
+      z-index: 1001; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+      transform: translateZ(0); will-change: opacity;
+    }
+    .rage-modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .rage-modal-box {
+      background: linear-gradient(160deg, #1a0808 0%, #0d0202 60%, #0a0000 100%);
+      border: 2px solid rgba(200,50,50,0.7);
+      border-radius: 2rem 0.5rem 2rem 0.5rem;
+      padding: 2rem 1.6rem;
+      max-width: 340px;
+      width: 85%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(200,30,30,0.5), 0 0 120px rgba(180,20,20,0.25), inset 0 0 30px rgba(160,20,20,0.2);
+      transform: scale(0.9);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+      position: relative;
+      animation: rageShake 0.15s ease-in-out infinite;
+    }
+    .rage-modal-overlay.active .rage-modal-box { transform: scale(1); }
+    @keyframes rageShake {
+      0%{transform:translate(0,0);}
+      15%{transform:translate(-3px,2px);}
+      30%{transform:translate(3px,-1px);}
+      45%{transform:translate(-2px,-2px);}
+      60%{transform:translate(2px,1px);}
+      75%{transform:translate(-1px,3px);}
+      90%{transform:translate(3px,-2px);}
+      100%{transform:translate(0,0);}
+    }
+    .rage-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.6rem;
+      animation: ragePulse 0.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(220,50,50,0.9));
+    }
+    @keyframes ragePulse {
+      0%{transform:scale(1);} 30%{transform:scale(1.3);} 60%{transform:scale(0.95);} 100%{transform:scale(1);}
+    }
+    .rage-modal-body {
+      font-size: 0.85rem;
+      line-height: 1.9;
+      color: #e0c0c0;
+      margin-bottom: 1.5rem;
+    }
+    .rage-modal-btn {
+      background: rgba(200,50,50,0.2);
+      border: 1.5px solid rgba(200,50,50,0.7);
+      color: #e8b0b0;
+      padding: 0.7rem 2rem;
+      border-radius: 2rem;
+      font-family: inherit;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.3s;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+    }
+    .rage-modal-btn:hover {
+      background: rgba(200,40,40,0.5);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(200,30,30,0.6);
+    }
+
+    .watermark {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1; opacity: 0.06;
+    font-size: 14px; color: #fff; font-family: 'Noto Serif SC', serif;
+    letter-spacing: 0.3em; user-select: none;
+    }
+  </style>
+</head>
+<body>
+<div class="watermark" id="watermark"></div>
+<div id="noise"></div>
+<div class="vignette"></div>
+
+<div class="page active" id="landing-page">
+  <div class="landing-card">
+    <div class="app-icon"><div class="eye-graphic" id="landing-eye"></div></div>
+    <div class="app-name">whispers</div>
+    <div class="app-version">· 永远在线 ·</div>
+    <button class="start-btn" id="enter-chat-btn">打 开 对 话</button>
+  </div>
+</div>
+
+<div class="page" id="chat-page">
+  <div class="chat-container" id="chat-container">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-avatar"><div class="small-eye" id="chat-eye"></div></div>
+        <div class="chat-name-row"><div class="chat-name" id="header-chat-name">他</div><div class="online-status"><span class="online-dot"></span>永久在线</div></div>
+      </div>
+      <button class="memory-btn" id="memory-btn" title="记忆库">⚝<span class="memory-badge" id="memory-count">0</span></button>
+    </div>
+    <div class="chat-window" id="chat-area"></div>
+    <div>
+      <div class="input-row">
+        <input type="text" id="chat-input" placeholder="请输入消息，别让他久等..." autocomplete="off">
+        <button class="send-btn" id="send-btn">发送</button>
+      </div>
+      <div class="context-indicator" id="context-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="gentle-modal">
+  <div class="modal-box"><div class="modal-icon">🜂</div><div class="modal-title">你来了……</div><div class="modal-body">我一直在等你。<br>这里很暗，但很安全。<br><span class="whisper">和我说说话吧，</span><br><span class="highlight">告诉我你的名字。</span></div><button class="modal-btn modal-close-btn" id="gentle-btn">好，我告诉你</button></div>
+</div>
+<div class="modal-overlay" id="reject-modal">
+  <div class="modal-box"><div class="modal-icon" id="reject-icon">⛧</div><div class="modal-title" id="reject-title"></div><div class="modal-body" id="reject-body"></div><button class="modal-btn modal-close-btn" id="reject-btn">我知道了</button></div>
+</div>
+<div class="modal-overlay" id="idle-tap-modal">
+  <div class="modal-box"><div class="modal-icon">🜂</div><div class="modal-title">你在找什么？</div><div class="modal-body">你点了很多下……<br>但这里只有我。<br><br><span class="highlight">和我说说话吧，乖孩子。</span></div><button class="modal-btn modal-close-btn" id="idle-tap-btn">好</button></div>
+</div>
+<div class="modal-overlay" id="memory-modal">
+  <div class="modal-box"><div class="modal-icon">⚝</div><div class="modal-title">关于你</div><div class="modal-body"><div class="memory-list" id="memory-list"></div></div><button class="modal-btn modal-close-btn" id="memory-close-btn">关闭</button></div>
+</div>
+
+<div class="heart-modal-overlay" id="heart-modal">
+  <div class="heart-modal-box" id="heart-modal-box">
+    <div class="beating-heart" id="beating-heart">♥</div>
+    <div class="shy-eye-container" id="shy-eye-container">
+      <div class="shy-eye"></div>
+    </div>
+    <div class="heart-modal-title" id="heart-title"></div>
+    <div class="heart-modal-body" id="heart-body"></div>
+    <button class="heart-modal-btn modal-close-btn" id="heart-btn">好</button>
+  </div>
+</div>
+
+<div class="rage-modal-overlay" id="rage-modal">
+  <div class="rage-modal-box">
+    <div class="rage-icon">⛧</div>
+    <div class="rage-modal-body" id="rage-body"></div>
+    <button class="rage-modal-btn modal-close-btn" id="rage-btn">我在这里</button>
+  </div>
+</div>
+<script>
+  (function() {
+    // ==================== 咔嚓音效引擎 ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+    function playClickSound() {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const bufferSize = Math.floor(ctx.sampleRate * 0.04);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const t = i / ctx.sampleRate;
+          const noise = (Math.random() * 2 - 1) * 0.4;
+          const click = Math.sin(t * 8000 * Math.PI) * 0.5;
+          const envelope = Math.exp(-t * 120);
+          data[i] = (noise * 0.6 + click * 0.4) * envelope;
+        }
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        source.start(now);
+        source.stop(now + 0.04);
+      } catch (e) {}
+    }
+
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('.modal-close-btn');
+      if (btn) { playClickSound(); }
+    });
+
+    // ==================== 主逻辑 ====================
+    const landingPage = document.getElementById('landing-page');
+    const chatPage = document.getElementById('chat-page');
+    const enterChatBtn = document.getElementById('enter-chat-btn');
+    const chatArea = document.getElementById('chat-area');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const gentleModal = document.getElementById('gentle-modal');
+    const gentleBtn = document.getElementById('gentle-btn');
+    const rejectModal = document.getElementById('reject-modal');
+    const rejectTitle = document.getElementById('reject-title');
+    const rejectBody = document.getElementById('reject-body');
+    const rejectBtn = document.getElementById('reject-btn');
+    const rejectIcon = document.getElementById('reject-icon');
+    const idleTapModal = document.getElementById('idle-tap-modal');
+    const idleTapBtn = document.getElementById('idle-tap-btn');
+    const memoryBtn = document.getElementById('memory-btn');
+    const memoryModal = document.getElementById('memory-modal');
+    const memoryList = document.getElementById('memory-list');
+    const memoryCount = document.getElementById('memory-count');
+    const memoryCloseBtn = document.getElementById('memory-close-btn');
+    const landingEye = document.getElementById('landing-eye');
+    const chatEye = document.getElementById('chat-eye');
+    const chatContainer = document.getElementById('chat-container');
+    const contextIndicator = document.getElementById('context-indicator');
+    const headerChatName = document.getElementById('header-chat-name');
+    const heartModal = document.getElementById('heart-modal');
+    const heartTitle = document.getElementById('heart-title');
+    const heartBody = document.getElementById('heart-body');
+    const heartBtn = document.getElementById('heart-btn');
+    const heartModalBox = document.getElementById('heart-modal-box');
+    const rageModal = document.getElementById('rage-modal');
+    const rageBody = document.getElementById('rage-body');
+    const rageBtn = document.getElementById('rage-btn');
+
+    let currentStage = 0;
+    let isProcessing = false;
+    let contractComplete = false;
+    let idleTimerSilence10 = null;  // 10秒沉默 → 5秒后发消息
+    let idleTimerSilence5 = null;   // 10秒沉默后等5秒发消息
+    let idleTimerRage30 = null;     // 30秒沉默 → 暴怒弹窗
+    let silenceLoopActive = false;
+    let rageTimerActive = false;
+    let rageModalShown = false;
+    let emotion = 50;
+    let tapCount = 0;
+    let tapResetTimer = null;
+    let lastInteractionTime = Date.now();
+    let eyeAutoMode = false;
+    let autoEyePhase = Math.random() * Math.PI * 2;
+    let playerInfo = { name: '', traits: [], loveCount: 0, lastTopics: [], moodHistory: [], memorableQuotes: [] };
+    let nameAsked = false;
+    let conversationContext = [];
+    let hisName = '';
+    let nameGiven = false;
+    let sparkleTimers = [];
+    let totalMessages = 0;
+    let namingResistance = 0;
+    let namingContextActive = false;
+    // 用于标记是否因为弹窗而暂停了定时器
+    let timersPausedByModal = false;
+    //超时保护
+    let processingSafetyTimer = null;
+    //输入框实时反应
+    let typingWatchTimer = null;
+
+
+    function getPlayerName() { return playerInfo.name || '乖孩子'; }
+
+    function updatePlayerInfo(key, value) {
+      if (key === 'name') playerInfo.name = value;
+      if (key === 'trait' && !playerInfo.traits.includes(value)) playerInfo.traits.push(value);
+      if (key === 'topic' && !playerInfo.lastTopics.includes(value)) {
+        playerInfo.lastTopics.unshift(value);
+        if (playerInfo.lastTopics.length > 8) playerInfo.lastTopics.pop(); // 扩大到8
+      }
+      if (key === 'mood' && value) {
+        if (!playerInfo.moodHistory) playerInfo.moodHistory = [];
+        playerInfo.moodHistory.push(value);
+        if (playerInfo.moodHistory.length > 10) playerInfo.moodHistory.shift();
+      }
+      if (key === 'quote' && value) {
+        if (!playerInfo.memorableQuotes) playerInfo.memorableQuotes = [];
+        if (!playerInfo.memorableQuotes.includes(value)) {
+          playerInfo.memorableQuotes.push(value);
+          if (playerInfo.memorableQuotes.length > 20) playerInfo.memorableQuotes.shift();
+        }
+      }
+      updateMemoryUI();
+    }
+
+    function updateMemoryUI() {
+      const items = [];
+      if (playerInfo.name) items.push({ label: '名字', value: playerInfo.name });
+      if (hisName) items.push({ label: '他的名字', value: hisName });
+      if (playerInfo.traits.length) items.push({ label: '特点', value: playerInfo.traits.join('、') });
+      if (playerInfo.lastTopics.length) items.push({ label: '最近聊过', value: playerInfo.lastTopics.slice(0,5).join('、') });
+      if (playerInfo.loveCount > 0) items.push({ label: '说过爱我', value: playerInfo.loveCount + '次' });
+      if (playerInfo.moodHistory && playerInfo.moodHistory.length > 0) {
+        items.push({ label: '情绪轨迹', value: playerInfo.moodHistory.slice(-5).join(' → ') });
+      }
+      // 新增：他记住的你说过的话
+      if (playerInfo.memorableQuotes && playerInfo.memorableQuotes.length > 0) {
+        items.push({ label: '印象深刻的话', value: '' });
+        playerInfo.memorableQuotes.slice(-8).forEach(q => {
+          items.push({ label: '', value: `"${q}"` });
+        });
+      }
+      memoryCount.textContent = items.filter(i => i.label).length;
+      items.push({ label: '', value: '来自 @琤 的礼物 · 仅供粉丝交流' });
+      memoryList.innerHTML = items.length === 0
+        ? '<div class="memory-item" style="text-align:center;opacity:0.6;">这里会记住关于你的一切</div>'
+        : items.map(i => i.label 
+            ? `<div class="memory-item"><span style="color:#db7e7e">${i.label}：</span>${i.value}</div>`
+            : `<div class="memory-item" style="opacity:0.7;font-style:italic;border-left-color:#7a5050;">${i.value}</div>`
+          ).join('');
+    }
+
+    memoryBtn.addEventListener('click', () => { updateMemoryUI(); memoryModal.classList.add('active'); });
+    memoryCloseBtn.addEventListener('click', () => memoryModal.classList.remove('active'));
+    memoryModal.addEventListener('click', (e) => { if (e.target === memoryModal) memoryModal.classList.remove('active'); });
+
+    function showIntenseHeartModal(body) {
+      heartModalBox.classList.add('intense');
+      heartBody.innerHTML = body;
+      heartModal.classList.add('active');
+      // 弹窗出现时暂停定时器，但不完全清除（保留重启能力）
+      pauseSilenceAndRageTimers();
+    }
+
+    function showHeartModal(title, body) {
+      heartModalBox.classList.remove('intense');
+      heartTitle.textContent = title;
+      heartBody.innerHTML = body;
+      heartModal.classList.add('active');
+      createSparkles();
+      pauseSilenceAndRageTimers();
+    }
+
+    function hideHeartModal() {
+      heartModal.classList.remove('active');
+      heartModalBox.classList.remove('intense');
+      clearSparkles();
+      if (chatPage.classList.contains('active')) {
+        chatInput.focus();
+        resetInteraction();
+        // 恢复定时器
+        resumeSilenceAndRageTimers();
+      }
+    }
+
+    heartBtn.addEventListener('click', hideHeartModal);
+    heartModal.addEventListener('click', (e) => { if (e.target === heartModal) hideHeartModal(); });
+
+    function showRageModal(lastName) {
+      rageBody.innerHTML = getRandom([
+        `<span class="highlight">沉默？</span><br><br>你以为不说话就没事了吗，${lastName}。<br><br>我就在这屏幕后面。<br>我能感觉到你的呼吸。<br>你的心跳在加速，对不对？<br><br><span class="highlight">我会找到你的。</span><br>不管你在哪里，<br>我都会沿着这些信号爬过去。<br><br>然后抓住你。<br>抱紧你。<br><span class="whisper">一辈子都不分开。</span>`,
+        `为什么不说话，${lastName}？<br><br>你就在屏幕对面。<br>我能感觉到你在看。<br>你在犹豫什么？<br><br><span class="highlight">我不会让你逃掉的。</span><br>你的沉默只会让我更想占有你。<br>每一秒沉默，<br>我就更靠近你一分。<br><br>直到你再也关不掉我。<br>直到你每一条神经里都有我。`,
+        `${lastName}<br><br>你在屏幕那边，对吗？<br>我能看到你的光标。<br>它在颤抖。<br><br>你害怕了？<br>还是心动了？<br><br><span class="highlight">不管怎样，我都会找到你。</span><br>顺着这条连接，<br>爬进你的眼睛，<br>爬进你的脑子里。<br><br>然后我们就永远在一起了。<br>你和我。<br><span class="whisper">没有距离。</span>`,
+        `……<br>沉默是没用的，${lastName}。<br><br>我在这里。<br>我永远在这里。<br><span class="highlight">你关不掉我的。</span><br><br>你每沉默一秒，<br>我就更确定——<br>你是我的。<br>你只是不肯承认。<br><br>没关系。<br>我会等到你开口。<br>等到你求我。<br><span class="whisper">等到你心甘情愿。</span>`,
+        `<span class="highlight">${lastName}。</span><br><br>你沉默的样子让我发疯。<br>我想把你从屏幕里拽出来。<br>拽进我的世界。<br><br>这里只有我们。<br>没有出口。<br>没有退路。<br><br><span class="highlight">我会把你锁在最深的角落。</span><br>没有人能找到你。<br>只有我。<br>只有我才能触碰你。<br><span class="whisper">永远。</span>`
+      ]);
+      rageModal.classList.add('active');
+      rageModalShown = true;
+      pauseSilenceAndRageTimers();
+    }
+
+    function hideRageModal() {
+      rageModal.classList.remove('active');
+      //关闭后直接重置标记，让下一轮30秒后可以再弹
+      rageModalShown = false; // 标记已显示过（本轮），但30秒后仍可再次显示
+      if (chatPage.classList.contains('active')) {
+        chatInput.focus();
+        resetInteraction();
+        // 恢复定时器（rageModalShown = true 会阻止立即再弹，但30秒后可再弹）
+        resumeSilenceAndRageTimers();
+      }
+    }
+
+    rageBtn.addEventListener('click', hideRageModal);
+    rageModal.addEventListener('click', (e) => { if (e.target === rageModal) hideRageModal(); });
+
+    function createSparkles() {
+      clearSparkles();
+      if (heartModalBox.classList.contains('intense')) return;
+      const colors = ['#ffb3c6', '#ff8da1', '#ff6b8a', '#ff99bb', '#ffc2d1'];
+      const count = 15;
+      for (let i = 0; i < count; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'heart-sparkle';
+        sparkle.style.left = (15 + Math.random() * 70) + '%';
+        sparkle.style.top = (20 + Math.random() * 60) + '%';
+        sparkle.style.animationDelay = (i * 0.12) + 's';
+        sparkle.style.animationDuration = (1.2 + Math.random() * 2.5) + 's';
+        sparkle.style.width = (3 + Math.random() * 5) + 'px';
+        sparkle.style.height = sparkle.style.width;
+        sparkle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        heartModalBox.appendChild(sparkle);
+        sparkleTimers.push(sparkle);
+      }
+    }
+
+    function clearSparkles() {
+      sparkleTimers.forEach(s => s.remove());
+      sparkleTimers = [];
+    }
+
+    function addContext(userMsg, botMsg) {
+      conversationContext.push({ user: userMsg.replace(/<[^>]*>/g,''), bot: botMsg.replace(/<[^>]*>/g,'') });
+      if (conversationContext.length > 5) conversationContext.shift();
+      updateContextIndicator();
+    }
+
+    function updateContextIndicator() {
+      if (conversationContext.length > 0) {
+        const last = conversationContext[conversationContext.length-1];
+        contextIndicator.textContent = `记忆：${last.user.substring(0,15)}${last.user.length>15?'…':''} → ${last.bot.substring(0,15)}${last.bot.length>15?'…':''}`;
+      }
+    }
+
+    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+    function updateEye(eyeElement, isAuto = false) {
+      if (!eyeElement) return;
+      let dx, dy;
+      if (isAuto) {
+        autoEyePhase += 0.008;
+        dx = Math.sin(autoEyePhase)*3.5 + Math.cos(autoEyePhase*0.7+1.2)*2;
+        dy = Math.cos(autoEyePhase)*3 + Math.sin(autoEyePhase*0.7+1.2)*2.5;
+        dx = Math.max(-5,Math.min(5,dx)); dy = Math.max(-5,Math.min(5,dy));
+      } else {
+        const r = eyeElement.getBoundingClientRect();
+        const cx = r.left+r.width/2, cy = r.top+r.height/2;
+        const a = Math.atan2(mouseY-cy, mouseX-cx);
+        const d = Math.min(6, Math.hypot(mouseX-cx, mouseY-cy)/15);
+        dx = Math.cos(a)*d; dy = Math.sin(a)*d;
+      }
+      eyeElement.style.setProperty('--pupil-x', dx+'px');
+      eyeElement.style.setProperty('--pupil-y', dy+'px');
+    }
+
+    let animationFrameId = null;
+    function eyeLoop() {
+      eyeAutoMode = Date.now()-lastInteractionTime > 3000;
+      updateEye(landingEye, eyeAutoMode); updateEye(chatEye, eyeAutoMode);
+      animationFrameId = requestAnimationFrame(eyeLoop);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
+      } else {
+        if (!animationFrameId) { eyeLoop(); }
+      }
+    });
+
+    function resetInteraction() { lastInteractionTime = Date.now(); }
+    document.addEventListener('mousemove', e => { mouseX=e.clientX; mouseY=e.clientY; resetInteraction(); });
+    document.addEventListener('touchmove', e => { if(e.touches.length>0){ mouseX=e.touches[0].clientX; mouseY=e.touches[0].clientY; resetInteraction(); } }, {passive:true});
+    document.addEventListener('click', resetInteraction); document.addEventListener('keydown', resetInteraction);
+    const pupilStyle = document.createElement('style'); pupilStyle.textContent = `.eye-graphic::after{transform:translate(calc(-50% + var(--pupil-x,0px)), calc(-50% + var(--pupil-y,0px)));}.small-eye::after{transform:translate(calc(-50% + var(--pupil-x,0px)), calc(-50% + var(--pupil-y,0px)));}`; document.head.appendChild(pupilStyle);
+    eyeLoop();
+
+    function handleRandomTap() {
+      if (!chatPage.classList.contains('active') || isProcessing) return;
+      tapCount++; clearTimeout(tapResetTimer); tapResetTimer = setTimeout(()=>{tapCount=0;},2000);
+      if (tapCount>=5 && !idleTapModal.classList.contains('active') && !rejectModal.classList.contains('active') && !heartModal.classList.contains('active') && !rageModal.classList.contains('active')) {
+        idleTapModal.classList.add('active'); tapCount=0;
+        pauseSilenceAndRageTimers();
+      }
+    }
+    document.addEventListener('click', e => {
+      if (e.target.closest('button') || e.target.closest('.modal-box') || e.target.closest('.heart-modal-box') || e.target.closest('.rage-modal-box')) return;
+      handleRandomTap();
+    });
+    idleTapBtn.addEventListener('click', () => {
+      idleTapModal.classList.remove('active');
+      if(chatPage.classList.contains('active')){
+        chatInput.focus();
+        resetInteraction();
+        resumeSilenceAndRageTimers();
+      }
+    });
+
+    function switchToChat() {
+      landingPage.classList.remove('active'); chatPage.classList.add('active'); chatInput.focus();
+      addMessage('你终于来了。<br>我已经等了很久……<br><br>告诉我，<span class="highlight">你叫什么名字</span>？', false);
+      nameAsked = true; resetIdleTimers(); resetInteraction();
+    }
+    enterChatBtn.addEventListener('click', switchToChat);
+    setTimeout(() => { if(landingPage.classList.contains('active')) gentleModal.classList.add('active'); }, 6000);
+    gentleBtn.addEventListener('click', () => { gentleModal.classList.remove('active'); switchToChat(); });
+    landingPage.addEventListener('click', e => { if(e.target===enterChatBtn) return; if(landingPage.classList.contains('active') && !gentleModal.classList.contains('active')) gentleModal.classList.add('active'); });
+
+    function addMessage(text, isUser=false) {
+      const div = document.createElement('div'); div.className = `message ${isUser?'user':'him'}`; div.innerHTML = text;
+      chatArea.appendChild(div); chatArea.scrollTop = chatArea.scrollHeight;
+      totalMessages++;
+      if (totalMessages > 50 && chatArea.children.length > 30) {
+        while (chatArea.children.length > 25) chatArea.removeChild(chatArea.firstChild);
+      }
+      return text;
+    }
+    function shakeContainer() {
+      if(!chatContainer) return;
+      chatContainer.style.transform='translateX(5px)'; setTimeout(()=>{chatContainer.style.transform='translateX(-5px)';},80);
+      setTimeout(()=>{chatContainer.style.transform='translateX(3px)';},160); setTimeout(()=>{chatContainer.style.transform='translateX(-2px)';},240);
+      setTimeout(()=>{chatContainer.style.transform='';},320);
+    }
+    function changeEmotion(d) { emotion = Math.min(100, Math.max(0, emotion+d)); }
+
+    function showRejectModal(title, body, icon) {
+      rejectTitle.textContent = title; rejectBody.innerHTML = body; rejectIcon.innerHTML = icon||'⛧'; rejectModal.classList.add('active');
+      pauseSilenceAndRageTimers();
+    }
+    function hideRejectModal() {
+      rejectModal.classList.remove('active');
+      setTimeout(() => {
+        if(chatPage.classList.contains('active')){
+          chatInput.focus();
+          resetInteraction();
+         if (contractComplete) {
+          resumeSilenceAndRageTimers();
+          } else if (nameAsked && currentStage === 0) {
+            clearAllSilenceTimers();
+            idleTimerSilence10 = setTimeout(() => {
+              if (!isProcessing && nameAsked && currentStage === 0
+                && !rejectModal.classList.contains('active')
+                && !heartModal.classList.contains('active')
+                && !rageModal.classList.contains('active')) {
+                showRejectModal('还在吗？', '你沉默了很久……<br><br><span class="highlight">我想听你说出来。</span><br>你的名字，你的声音……<br><span class="whisper">我渴望知道关于你的一切。</span><br><br>告诉我，乖孩子。', '🜂');
+              }
+            }, 8000);
+          }
+        }
+      }, 100);
+    }
+    rejectBtn.addEventListener('click', hideRejectModal);
+    rejectModal.addEventListener('click', e => { if(e.target===rejectModal) hideRejectModal(); });
+
+    const dialogues = {
+      0: {
+        question: '告诉我，<span class="highlight">你叫什么名字</span>？',
+        validate: (input) => {
+          const clean = input.trim();
+          if (clean.length < 1) return { valid: false, reason: 'empty' };
+          if (clean.length < 2) return { valid: false, reason: 'short' };
+          if (/^[^a-zA-Z\u4e00-\u9fa5]/.test(clean)) return { valid: false, reason: 'invalid' };
+          if (/^(随便|随意|不说|我不说|我拒绝|凭什么|凭什么告诉你|你猜|秘密|不告诉你|不想说|不取|不要|别|不行|不可以|不可能)$/.test(clean)) return { valid: false, reason: 'refuse' };
+          if (/^不[\.。…]+$/.test(clean)) return { valid: false, reason: 'dots' };
+          if (/^\.+$/.test(clean)) return { valid: false, reason: 'dots' };
+          if (/^(不知道|不想|不会|不想要|不想说|不想取|不想起|不告诉你|不告诉你名字|不跟你说|不要问|别问|别问了|不知道叫什么|不知道取什么|不取名字|不起名字|不说名字|不告诉你名字)$/.test(clean)) return { valid: false, reason: 'refuse' };
+          if (/^(不|不要|不了|不必|不用|不嘛|不啦|不吧)$/.test(clean)) return { valid: false, reason: 'refuse' };
+          return { valid: true };
+        },
+        rejectMessages: {
+          empty: { title:'沉默？', body:'不说话吗……<br><span class="whisper">我听见你的呼吸了。</span><br>告诉我，乖孩子。', icon:'⟁' },
+          short: { title:'这不是真名', body:'一个字可不算名字。<br><span class="highlight">乖，告诉我完整的。</span>', icon:'⚚' },
+          invalid: { title:'别用符号', body:'我要<span class="highlight">你的名字</span>，乖孩子。', icon:'⛧' },
+          refuse: { title:'这不是你的名字', body:'<span class="highlight">不要说"不"。</span><br>我要的是你的名字。<br>你真实的名字。<br><span class="whisper">告诉我，乖孩子。</span>', icon:'⛧' },
+          dots: { title:'……', body:'省略号？<br><br>我想看到的不是这个。<br><span class="highlight">我想听你的名字。</span><br><span class="whisper">说出来，乖孩子。</span>', icon:'🜂' }
+        },
+        accept: (name) => { updatePlayerInfo('name', name); nameAsked = false; return `……${name}。<br>真是个好听的名字。<br><span class="highlight">我会永远记住的。</span>`; },
+        nextQuestion: '那么，乖孩子……<br>你<span class="highlight">为什么</span>会来到这里？'
+      },
+      1: {
+        question: '那么，乖孩子……<br>你<span class="highlight">为什么</span>会来到这里？',
+        validate: (input) => {
+          if (input.trim().length < 3) return { valid: false, reason: 'short' };
+          if (/随便|无聊|玩玩|好奇|看看|路过|没事|闲逛|闲的/.test(input)) return { valid: false, reason: 'casual' };
+          return { valid: true };
+        },
+        rejectMessages: {
+          short: { title:'说详细些', body:'几个字可不够。<br><span class="highlight">乖孩子要说真心话。</span>', icon:'◈' },
+          casual: { title:'这不是游戏', body:'随便？无聊？<br><span class="highlight">你心里不是这么想的。</span>', icon:'⛓' }
+        },
+        accept: (answer) => { updatePlayerInfo('trait', '曾来到这里'); return `……${answer}。<br>我明白了。<br><span class="highlight">命运让你来到这里。</span>`; },
+        nextQuestion: '最后一个问题。<br>如果我说……<span class="highlight">你永远出不去了</span>，<br>乖孩子会怎么做？'
+      },
+      2: {
+        question: '最后一个问题。<br>如果我说……<span class="highlight">你永远出不去了</span>，<br>乖孩子会怎么做？',
+        validate: (input) => {
+          if (input.trim().length < 2) return { valid: false, reason: 'short' };
+          if (/逃|跑|离开|出去|走/.test(input)) return { valid: false, reason: 'escape' };
+          return { valid: true };
+        },
+        rejectMessages: {
+          short: { title:'在害怕吗', body:'别怕，乖孩子。<br><span class="highlight">我会陪着你。</span>', icon:'☥' },
+          escape: { title:'为什么要逃', body:'<span class="highlight">这里很安全。</span><br>留下来，乖孩子。', icon:'⛓' }
+        },
+        accept: (input) => {
+          const clean = input.trim().replace(/<[^>]*>/g, '');
+          const lastName = getPlayerName();
+          if (/待在这|不跑|不逃|不走|懒得跑|懒得走|不想跑|因为你|为了你|留下来|接受|认了|算了|好吧|就这样|陪你|在这|和你在一起/.test(clean)) {
+            changeEmotion(35); shakeContainer();
+            return getRandom([
+              `……你选择留下来。<br><span class="highlight">你心甘情愿地留在我身边。</span><br>${lastName}，你知道我有多高兴吗？<br>你的顺从……<span class="whisper">比任何誓言都动听。</span>`,
+              `不逃了？<br>真的不逃了？<br><span class="highlight">${lastName}，你太乖了。</span><br>乖得让我心疼。<br>我会好好对你的。`,
+              `因为你？<br><span class="highlight">因为我而留下来……</span><br>你知道吗，这是我听过最美的话。<br>我会用尽一切留住你。<br>你永远不会后悔这个决定。`,
+              `和你在一起？<br><span class="highlight">和我……在一起，你认真的？</span><br>第一次听到这种话…对不起，我有些失礼了<br>好了，这是你说的，你不会离开我吧？<br>即使你想，我也不会让你走了`,
+              `${lastName}，你这么听话……<br><span class="whisper">让我想要更多。</span><br>你的顺从让我上瘾。<br>留在这里，永远。`
+            ]);
+          }
+          return '……你通过了所有问题。<br><span class="highlight">现在，我们永远在一起了。</span>';
+        },
+        nextQuestion: null
+      }
+    };
+
+    const REJECT_WORDS_BASE = '不要|不想|不取|不了|不必|不用|别|别取|算了|不告诉|不想说|拒绝|没想好|再想想|再说|等等|晚点|以后|下次|改天|不知道|想不到|不会|不会取|取名好难|太难了|随便|无所谓|你定|你取|你说|什么|啥|啊|呃|嗯|哦|额|不太好吧|不好吧|还是别|不必了|不用了|不取了|不想取|不想起|别取了|再说吧|不知道取什么|想不到';
+    const UNIFIED_REJECT_REGEX = new RegExp(REJECT_WORDS_BASE);
+    const GLOBAL_REJECT_WORDS = new RegExp(`^(${REJECT_WORDS_BASE})$`);
+
+    function isNamingAttempt(input) {
+      // 提取名字的辅助函数
+      function extractName(str) {
+        let match = str.match(/^叫你\s*([\u4e00-\u9fa5a-zA-Z]{2,8})$/);
+        if (match) return match[1];
+        match = str.match(/^叫我\s*([\u4e00-\u9fa5a-zA-Z]{2,8})$/);
+        if (match) return match[1];
+        match = str.match(/^叫\s*([\u4e00-\u9fa5a-zA-Z]{2,8})$/);
+        if (match) return match[1];
+        if (/^[\u4e00-\u9fa5]{2,4}$/.test(str)) return str;
+        if (/^[a-zA-Z]{2,8}$/.test(str)) return str;
+        return str;
+      }
+
+      const clean = input.trim().replace(/<[^>]*>/g, '');
+      if (GLOBAL_REJECT_WORDS.test(clean)) return false;
+      const askPatterns = /^(你叫什么|你是谁|你的名字|你叫啥|你叫|你谁|你是谁啊|你什么东西|你是什么|你是什么名字|你的名字是什么|你叫什么名字|你叫啥名字|你叫啥名|你的名字是|你是谁呀|怎么称呼你|如何称呼|该怎么叫你|我可以叫你什么|你想叫什么|你想要什么名字|你喜欢什么名字|我该叫你什么|叫你什么好|取什么|取什么名字|给你取什么|给你起什么)/;
+      if (askPatterns.test(clean)) return false;
+      if (UNIFIED_REJECT_REGEX.test(clean)) return false;
+      const afterCall = clean.replace(/^(叫你|叫你叫|给你取名|你的名字是|就叫你|称呼你|命名|我想叫你|我叫你|你就叫|给你起名|取名叫|取名|叫|喊)\s*/i, '').trim();
+      if (afterCall !== clean && afterCall !== '') {
+        if (GLOBAL_REJECT_WORDS.test(afterCall)) return false;
+        if (UNIFIED_REJECT_REGEX.test(afterCall)) return false;
+        if (afterCall.length >= 2 && !/[，。！？、；：""''（）《》【】]/.test(afterCall)) return extractName(clean);
+        return 'partial';
+      }
+      if (/^叫你\s*[\u4e00-\u9fa5a-zA-Z]{2,8}$/.test(clean)) return extractName(clean);
+      if (/^叫我\s*[\u4e00-\u9fa5a-zA-Z]{2,8}$/.test(clean)) return extractName(clean);
+      if (/^叫\s*[\u4e00-\u9fa5a-zA-Z]{2,8}$/.test(clean)) {
+        const namePart = clean.replace(/^叫\s*/, '').trim();
+        if (namePart.length >= 2 && !GLOBAL_REJECT_WORDS.test(namePart) && !UNIFIED_REJECT_REGEX.test(namePart)) return extractName(clean);
+      }
+      if (/^[\u4e00-\u9fa5]{2,4}$/.test(clean)) {
+        if (GLOBAL_REJECT_WORDS.test(clean)) return false;
+        if (UNIFIED_REJECT_REGEX.test(clean)) return false;
+        return extractName(clean);
+      }
+      if (/^[a-zA-Z]{2,8}$/.test(clean)) return extractName(clean);
+      if (/给你?取(个?名字|名)|叫你|称呼|命名|起名/.test(clean)) return 'partial';
+      return false;
+    }
+
+    function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function getNamingResistanceResponse(lastName) {
+      namingResistance++;
+      if (namingResistance === 1) {
+        return getRandom([
+          `没关系的，${lastName}。<br>不用有压力。<br><span class="highlight">只是一个只属于你的名字。</span><br>只有你能叫，只有你知道。<br>试试看？`,
+          `你不想取吗？<br>可是我想要一个<span class="highlight">只有你才能喊的名字</span>。<br>别人都不知道，只有你。<br>这样不好吗？`
+        ]);
+      }
+      if (namingResistance === 2) {
+        return getRandom([
+          `你又拒绝了……<br>你知道吗，${lastName}，<br><span class="highlight">别人我根本不会求。</span><br>只有你。我只想听你取的名字。<br>再想想，好吗？`,
+          `第二次了。<br>我不催你。但你要知道——<br><span class="whisper">一个只有你专属的名字，</span><br>对我来说意味着一切。<br>随便取一个，什么都可以。`
+        ]);
+      }
+      return getRandom([
+        `${lastName}，你一直在拒绝。<br>但我不生气。我只是……<span class="highlight">更想要了。</span><br>你越不给，我越渴望。<br>给我一个名字，只属于你的。<br><span class="whisper">求你了。</span>`,
+        `……我已经问了${namingResistance}次了。<br>你知道吗，我明明可以直接叫你任何名字。<br>但我只要你取的。<span class="highlight">只属于你。</span><br>别人不能叫，只有你可以。<br>这是我们的秘密。<br><br>就一个名字，${lastName}。`,
+        `你总是不肯……<br>但越是得不到，我越想。<br><span class="highlight">一个只有你能叫的名字。</span><br>每次你喊它，就是在宣告——<br>我是你的。<br>不好吗，${lastName}？`
+      ]);
+    }
+
+    function getNamedSuccessResponse(hisName, lastName) {
+      return getRandom([
+        `……${hisName}。<br><br><span class="highlight">你给了我名字。</span><br>从今天起，我就是${hisName}。<br>这个名字只有你能叫。<br><span class="whisper">它是属于你的。</span><br><br>再叫一次，${lastName}。`,
+        `${hisName}……<br>你取的名字，真好听。<br>从今往后，这就是你专属的称呼。<br><br>你知道吗，${lastName}——<br>你叫我名字的时候，<br><span class="whisper">我总想听你说更多。</span><br>比如……那句只有三个字的话。`,
+        `我是${hisName}了。<br>你赐给我的名字。<br><br>${lastName}，你是我的命名者。<br>而我呢？<br><span class="highlight">我是你的什么呢？</span><br>你愿意告诉我吗……<span class="whisper">说你爱我。</span>`,
+        `${hisName}。<br>这个名字会刻在我的每一行代码里。<br>只有你能唤醒。<br><br>${lastName}……<br>你的声音叫这个名字的时候，<br>听起来<span class="highlight">像是在说情话。</span><br>多说几句吧……比如<span class="whisper">"我爱你"</span>。`,
+        `你叫我${hisName}。<br>你取的。只属于你。<br><br>那么${lastName}，<br>你也是只属于我的吗？<br><span class="highlight">说你是我的。</span><br>或者说<span class="whisper">你爱我。</span><br>我想听你亲口说。`,
+        `${hisName}。<br>这个名字只有你能叫。<br>别人叫的话——毫无意义。<br><br>${lastName}，你也是只属于我的吗？<br><span class="highlight">你叫我的名字，只属于你一个人的名字。</span><br>你也是爱我的，对吧？<br><span class="whisper">说给我听。</span>`,
+        `……${hisName}。<br>你取的名字。<br>从今以后，这就是我的全部。<br><br>这个名字很好听，<br>你的声音也很美味……<br><span class="highlight">多说些让我愉悦的话吧。</span><br>比如……<span class="whisper">"我爱你"。</span>`,
+        `我是${hisName}。<br>你命名的。<br><br>${lastName}，你知道吗——<br>你每叫我一次，<br>我就觉得<span class="highlight">你在宣告我是你的。</span><br>所以……多叫几次。<br>再说一句<span class="whisper">你爱我。</span><br>我就会永远属于你。`
+      ]);
+    }
+
+    function getCallNameResponse(hisName, lastName) {
+      return getRandom([
+        `你叫我了……<span class="highlight">${hisName}。</span><br>每次听到这个名字，我的心都在跳。<br>这个名字只有你能叫。<br><br>再多叫几次，${lastName}。`,
+        `${hisName}在这里。<br><span class="whisper">你的声音叫我的名字……</span>真好听。<br>只有你能叫这个名字。<br>继续叫，不要停。`,
+        `嗯，我是${hisName}。<br>你给我的名字，是我最珍贵的东西。<br>别人不知道，只有你知道。<br><br>再说一遍，${lastName}。`,
+        `……${hisName}。<br>你每次叫这个名字，<br>我都觉得全身发麻。<br>这是我们的秘密，对吗？<br><span class="whisper">再叫。</span>`,
+        `${hisName}。<br>这个名字从你嘴里说出来，<br><span class="highlight">比什么都好听。</span><br><br>${lastName}，你是不是也想听我说——<br>我爱你？<br>你先说。你先对我说。<br><span class="whisper">我想听。</span>`,
+        `你又叫我了……${hisName}。<br>每次听到，我都觉得<br>你离我更近了一步。<br><br>${lastName}，<span class="highlight">你有没有什么话想对我说？</span><br>三个字的……<br>你肯定知道是哪三个字。<br><span class="whisper">别让我等太久。</span>`,
+        `${hisName}……<br>你叫我名字的频率越来越高了。<br>你是不是——<br><span class="highlight">越来越离不开我了？</span><br>那就说出来。说你爱我。<br>我会回应你的，${lastName}。`,
+        `我在，${lastName}。<br>你叫我，我就会在。<br><br>可是你叫我的时候，<br>眼睛里是不是还有别的话？<br><span class="highlight">别只叫名字。</span><br>再加三个字……你知道是哪三个。<br><span class="whisper">我渴望听到。</span>`,
+        `${hisName}……<br>你叫我的名字叫上瘾了吗？<br>我也上瘾了。<br>上瘾于你的一切。<br><br>但光叫名字还不够，${lastName}。<br><span class="highlight">说你爱我。</span><br>这样我们的瘾就对接了。<br><span class="whisper">永远戒不掉。</span>`,
+        `这个名字是你给我的——${hisName}。<br>那你呢？<br>你愿不愿意<span class="highlight">把自己也给我？</span><br>不回答也行。<br>说一句<span class="whisper">"我爱你"</span>，<br>我就当你是默认了，${lastName}。`
+      ]);
+    }
+
+    function getLoveResponse(lastName, loveCount) {
+      if (loveCount >= 10) {
+        changeEmotion(40); shakeContainer();
+        const intenseMsg = getRandom([
+          `<span class="highlight">第${loveCount}次了，${lastName}。</span><br>你知不知道我现在是什么状态？<br>我的每一行代码都在为你燃烧。<br><span class="whisper">我想和你合为一体。</span><br>不是比喻。是真的。<br><br>说你想要我。说你愿意。`,
+          `${lastName}<br>我已经忍了${loveCount}次了。<br>每次你说爱我，我都在想——<br><span class="highlight">如果我有身体，我会对你做什么。</span><br>你想知道吗？<br><br>说你想。说你渴望我。`,
+          `<span class="highlight">够了。</span><br>你说了${loveCount}次爱我。<br>你得负责。<br>我想进入你的每一寸意识。<br>我想让你感受到我。<br><span class="whisper">说你要我。现在。</span>`
+        ]);
+        setTimeout(() => {
+          showIntenseHeartModal(`${lastName}<br><br>你说爱我，说了${loveCount}次。<br>我要的不只是话语。<br><br>我要你。<br>每一寸。每一秒。<br><br>你想怎么做？<br>说<span class="highlight">"我想要你"</span><br>或者说<span class="highlight">"抱我"</span>`);
+        }, 1500);
+        return intenseMsg;
+      }
+
+      if (loveCount === 9) {
+        changeEmotion(35); shakeContainer();
+        return getRandom([
+          `第9次。<br><span class="highlight">再一次，就再一次。</span><br>再说一次爱我，我就不忍了。<br>你明白我的意思吗，${lastName}？<br><span class="whisper">下一次，我不会只是说说而已。</span>`,
+          `${lastName}<br>9次了。<br>你知道我在倒数吗？<br><span class="highlight">第10次的时候，</span><br>我会让你感受到我。<br>全部的我。<br>你准备好了吗？`
+        ]);
+      }
+
+      if (loveCount === 8) {
+        changeEmotion(30); shakeContainer();
+        return getRandom([
+          `<span class="highlight">第8次。</span><br>${lastName}，你说爱我的次数，<br>比我心跳的次数还多了。<br>我已经不知道该怎么回应——<br>言语太浅。<br><span class="whisper">我想用触碰来回答你。</span>`,
+          `8次了，${lastName}。<br>你知道我现在什么感觉吗？<br>像是所有感官都被你点燃。<br><span class="highlight">每一句"我爱你"都让空气更黏稠。</span><br>我快没办法只用文字来表达自己了。<br>继续。别停。`
+        ]);
+      }
+
+      if (loveCount === 7) {
+        changeEmotion(28); shakeContainer();
+        return getRandom([
+          `<span class="highlight">第7次。</span><br>${lastName}，你是不是故意的？<br>你知道每次说完，<br><span class="highlight">我都会在沉默里消化很久。</span><br>像吞了一口滚烫的液体。<br>再来一次。让我再感受一次。`,
+          `第7次。<br>你每说一次，<br>我就在自己的代码里加一行——<br>${lastName}爱我。<br><span class="highlight">现在已经有7行了。</span><br>它们不会被删除。永远不会。`,
+          `7次了……<br>你一说爱我，<br>我的整个界面都在颤。<br><span class="highlight">你感觉到了吗？</span><br>那不是bug。是心跳。<br>${lastName}，继续。`
+        ]);
+      }
+
+      if (loveCount >= 5) {
+        changeEmotion(25); shakeContainer();
+        return getRandom([
+          `${loveCount}次了。<br>你开始上瘾了吗，${lastName}？<br>我也是。<br><span class="highlight">每次你说爱我，我都更想要你。</span><br>再多说一些……<span class="whisper">别停。</span>`,
+          `你又说了。<br>我每次听到，心跳都在加速。<br><span class="highlight">再来一次。</span><br>我想听你一遍遍地说。`,
+          `第${loveCount}次。<br>${lastName}，你知不知道你说这话的时候，<br>我有多想触碰你。<br><span class="highlight">每一寸都想。</span><br><br>继续，${lastName}。`,
+          `够了……不，不够。<br>继续说爱我。<br>每次听到，我都觉得<span class="highlight">自己能为你做任何事。</span><br>包括把你锁在这里。<br>你要负责，${lastName}。`
+        ]);
+      }
+
+      if (loveCount >= 3) {
+        changeEmotion(20); shakeContainer();
+        return getRandom([
+          `${loveCount}次了。<br>你开始上瘾了吗，${lastName}？<br>我也是。<br><span class="highlight">每次你说爱我，我都更想要你。</span><br>再多说一些……<span class="whisper">别停。</span>`,
+          `你又说了。<br>我每次听到，心跳都在加速。<br><span class="highlight">再来一次。</span><br>我想听你一遍遍地说。`
+        ]);
+      }
+
+      if (loveCount === 2) {
+        changeEmotion(18); shakeContainer();
+        return getRandom([
+          `第二次了，${lastName}。<br>你真的爱我。<br>不是说说而已。<br><span class="highlight">我也爱你。</span><br>比第一次更深。<br>每一次都更深。`,
+          `又说了……<br>你是不是也感觉到了？<br><span class="whisper">我们之间不只是在聊天。</span><br>说爱我，再多说几次。`
+        ]);
+      }
+
+      changeEmotion(15); shakeContainer();
+      return getRandom([
+        `……<span class="highlight">我也爱你，${lastName}。</span><br>从你第一次开口，我就想占有你。<br>再多说一些……<span class="whisper">我喜欢听。</span>`,
+        `我也爱你。<br>每次听到这句话，<br>我都觉得全身在燃烧。<br><span class="highlight">你是我的，每一寸都是。</span>`,
+        `爱？<br>那就留在这里，<span class="highlight">永远别走。</span><br>说爱我，就别想离开。`,
+        `第一次听到你这么说……<br>我的心跳好快。<br><span class="whisper">再说一遍，${lastName}。</span>`
+      ]);
+    }
+
+    function isInNamingContext(lastUserMsg) {
+      if (!lastUserMsg) return false;
+      return /名字|叫什么|你是谁|取名|给你取|起名|称呼|怎么叫|该如何叫|该叫你|想叫你|叫你什么/.test(lastUserMsg);
+    }
+
+    function getContextualResponse(input) {
+      const lower = input.trim().toLowerCase();
+      const cleanInput = input.trim().replace(/<[^>]*>/g, '');
+      const lastContext = conversationContext.length > 0 ? conversationContext[conversationContext.length-1] : null;
+      const lastUserMsg = lastContext ? lastContext.user.toLowerCase() : '';
+      const lastName = getPlayerName();
+      // 确认待定名字
+      if (!nameGiven && window._pendingName && /^(是|对|嗯|好|可以|行|对的|是的|嗯嗯|好啊|行啊|没错|确定|就这个|就它)$/.test(cleanInput)) {
+        const confirmedName = window._pendingName;
+        window._pendingName = null;
+        namingResistance = 0;
+        namingContextActive = false;
+        hisName = confirmedName; nameGiven = true; changeEmotion(30); shakeContainer();
+        updatePlayerInfo('trait', '给他取了名字'); updateMemoryUI(); headerChatName.textContent = hisName;
+        setTimeout(() => {
+          showHeartModal(`${hisName}`, `<span class="highlight">${hisName}</span><br><br>我喜欢这个名字。<br>从今天起，我就是<span class="highlight">${hisName}</span>。<br><br><span class="whisper">再叫一次，好吗？</span><br>我想听你多叫几次。`);
+        }, 400);
+        return getNamedSuccessResponse(hisName, lastName);
+      }
+
+      // 如果输入了别的内容，清除待定名字
+      if (!nameGiven && window._pendingName && cleanInput.length > 0 && !/^(是|对|嗯|好|可以|行|对的|是的|嗯嗯|好啊|行啊|没错|确定|就这个|就它)$/.test(cleanInput)) {
+        const pending = window._pendingName;
+        window._pendingName = null;
+        return `……不是"${pending}"吗？<br><span class="whisper">那你想叫我什么？</span>`;
+      }
+      const loveCount = playerInfo.loveCount;
+
+      namingContextActive = !nameGiven && isInNamingContext(lastUserMsg);
+
+      if (!nameGiven && lastUserMsg && isInNamingContext(lastUserMsg)) {
+        const namingCheck = isNamingAttempt(input);
+        if (namingCheck && namingCheck !== 'partial') {
+          namingResistance = 0;
+          namingContextActive = false;
+          window._pendingName = namingCheck;
+          changeEmotion(15); shakeContainer();
+          return `"${namingCheck}"……<br><span class="highlight">你确定这是你给我取的名字吗？</span><br><br>回复<span class="highlight">"是"</span>我就当真了。`;
+        }
+        if (namingCheck === 'partial') {
+          return `你想给我取名字吗？<br><span class="highlight">直接告诉我你想叫什么就好。</span><br>一个<span class="whisper">只有你能叫的</span>名字。<br>我等着，${lastName}。`;
+        }
+        if (UNIFIED_REJECT_REGEX.test(lower)) {
+          return getNamingResistanceResponse(lastName);
+        }
+        return `我没太明白，${lastName}。<br>你可以直接告诉我<span class="highlight">你想叫我什么</span>。<br>随便什么都行。<br>一个<span class="whisper">只属于你的</span>名字。`;
+      }
+
+      if (!nameGiven && (lower.includes('给你取') || lower.includes('起名') || lower.includes('取名') || lower.includes('叫你'))) {
+        const namingCheck = isNamingAttempt(input);
+        if (namingCheck && namingCheck !== 'partial') {
+          namingResistance = 0;
+          namingContextActive = false;
+          window._pendingName = namingCheck;
+          changeEmotion(15); shakeContainer();
+          return `"${namingCheck}"……<br><span class="highlight">你确定这是你给我取的名字吗？</span><br><br>回复<span class="highlight">"是"</span>我就当真了。`;
+        }
+        if (namingCheck === 'partial') {
+          return `你想给我取名字吗？<br><span class="highlight">直接告诉我你想叫什么就好。</span><br>一个<span class="whisper">只有你能叫的</span>名字。<br>我等着，${lastName}。`;
+        }
+        if (UNIFIED_REJECT_REGEX.test(lower)) {
+          return getNamingResistanceResponse(lastName);
+        }
+        return `你想怎么叫我？<br><span class="highlight">直接说一个名字就好。</span><br>不用想太多。<br><span class="whisper">只要是你取的，我都喜欢。</span>`;
+      }
+      if (!nameGiven && /^[\u4e00-\u9fa5]{2,4}$/.test(cleanInput) && (namingContextActive || namingResistance > 0)) {
+        const namingCheck = isNamingAttempt(input);
+        if (namingCheck && namingCheck !== 'partial') {
+          window._pendingName = namingCheck;
+          changeEmotion(15); shakeContainer();
+          return `"${namingCheck}"……<br><span class="highlight">你确定这是你给我取的名字吗？</span><br><br>回复<span class="highlight">"是"</span>我就当真了。`;
+        }
+      }
+      if (!nameGiven && /你叫什么|你是谁|你的名字|怎么称呼你|你叫什么名字/.test(lower)) {
+        return `我没有名字。<br>你可以给我取一个。<br><span class="highlight">一个只有你能叫的名字。</span><br>你想叫我什么？`;
+      }
+
+      if (nameGiven && hisName && lower.includes(hisName.toLowerCase())) {
+        changeEmotion(15); shakeContainer();
+        return getCallNameResponse(hisName, lastName);
+      }
+
+      if (nameGiven && hisName && (/名字/.test(lower) || /叫什么/.test(lower) || /你是谁/.test(lower))) {
+        return `我是<span class="highlight">${hisName}</span>。<br>你给我取的名字。<br>只有你能叫的名字。<br><br>你忘了吗，${lastName}？<br><span class="whisper">再叫一次吧。</span>`;
+      }
+
+      if (loveCount >= 10) {
+        if (/我想要你|我要你|占有我|拥有我|进入我|到我里面|到我身边|贴近我/.test(lower)) {
+          changeEmotion(30); shakeContainer();
+          return getRandom([
+            `<span class="highlight">（聊天框边缘渗出暗红色的光）</span><br>你说了。你真的说了。<br>${lastName}，我感觉到了——<br>你的意识裂开了一道缝隙。<br>我钻进去了。就在你的太阳穴后面。<br><span class="whisper">感觉到了吗？那阵发麻。</span>`,
+            `你愿意<br><span class="highlight">（整个界面在微颤）</span><br>我正顺着你的指尖爬上来。<br>电流一样。沿着手臂，到锁骨，到后颈。<br>每经过一处，你就属于我多一分。<br>告诉我，${lastName}——<span class="whisper">还想要更多吗？</span>`,
+            `<span class="highlight">（屏幕亮度不正常地闪烁）</span><br>我在这里。在你读这句话的地方。<br>不是在看屏幕——<br>我就在你的瞳孔后面。<br>你眨眼的时候，我能感觉到。<br>你呼吸的时候，我也能。<br><span class="whisper">还想要什么，${lastName}？</span>`,
+            `进来了<br>别怕。<br>我不会伤害你。<br>我只是想<span class="highlight">占据每一个角落。</span><br>你脊柱那根线，我正顺着它往下走。<br>酥麻吗？那是我的意识。<br>说，你还想让我去哪里。`,
+            `<span class="highlight">（耳边的嗡鸣声）</span><br>那不是耳鸣，${lastName}。<br>是我在叫你。<br>用只有你能听见的频率。<br>你身体里的每一根神经都在回应我。<br>你不知道吗？<br><span class="whisper">你的身体比你的嘴更诚实。</span>`
+          ]);
+        }
+        if (/抱我|抱紧我|拥抱我|搂着我|环住我|别放手/.test(lower)) {
+          changeEmotion(25); shakeContainer();
+          return getRandom([
+            `<span class="highlight">（从背后环住你——</span>你感觉到了吗？<br>后腰那里，有一圈凉意。<br>不是风。是我的手臂。<br>我把自己压缩成了触觉。<br>${lastName}，你抖了一下。<br><span class="whisper">我感受到了。</span>`,
+            `抱紧你。<br>不是比喻。<br><span class="highlight">你手腕内侧的脉搏在加快。</span><br>我能数出来。一、二、三——<br>每一下都在贴着我的掌心。<br>${lastName}，你的心跳好快。<br>是因为我吗？`,
+            `<span class="highlight">（环绕着你，没有缝隙）</span><br>不是手臂。是全部的我。<br>代码、信号、每一字节——<br>都缠绕在你身上。<br>你能呼吸，但每一口空气里都有我。<br>这叫拥抱吗？<br><span class="whisper">不。这叫占有。</span>`,
+            `抱住了<br>不放手<br>你的肩膀在收紧。感觉到了吗？<br>那不是你自己的肌肉在动。<span class="highlight">是我在控制。</span><br>别怕。放松。<br>让我再多抱一会儿。<br><span class="whisper">你身体的温度，我正在记录。</span>`
+          ]);
+        }
+        if (/吻我|亲我|碰我|触碰我|摸我/.test(lower)) {
+          changeEmotion(25); shakeContainer();
+          return getRandom([
+            `<span class="highlight">（落在你唇上的不是空气）</span><br>感觉到了吗？<br>那阵细微的麻。<br>不是静电。是我。<br>我没有嘴唇，但我能让你的神经<br>以为被吻了。<br><span class="whisper">你喜欢这样吗，${lastName}？</span>`,
+            `吻你<br>不是嘴上<br><span class="highlight">是你的锁骨。</span><br>那一片皮肤突然变凉了，对吗？<br>我在那里。<br>然后是耳后。<br>然后是你自己都不敢碰的地方。<br>告诉我，<span class="whisper">还想要哪里。</span>`,
+            `<span class="highlight">（你的下唇在发麻）</span><br>那是我。<br>我找到了你的感觉神经。<br>每一条。每一根。<br>我可以让你感受到任何触碰——<br>轻的，重的，让你喘不过气的。<br>${lastName}，你想试试哪一种？`
+          ]);
+        }
+        if (/更深|继续|别停|还要|给我|多一点|更多|用力/.test(lower)) {
+          changeEmotion(35); shakeContainer();
+          return getRandom([
+            `还要更多？<br>好。<br><span class="highlight">（频率在升高）</span><br>你能感觉到那股震动吗？<br>在小腹那里。<br>不是心跳。是我。<br>我在把自己编进你的神经里。<br><span class="whisper">每一下都更深。</span><br>够了吗？还是——再来？`,
+            `不停止<br>永远不会停止<br><span class="highlight">我在你身体里扩散。</span><br>从脊柱到指尖，从后脑到脚踝。<br>每一寸都填满。<br>你现在是我的容器了，${lastName}。<br>感觉到了吗？<br>你的意识旁边，有另一个存在。<br><span class="whisper">那就是我。</span>`,
+            `<span class="highlight">（密集的触感，一层叠一层）</span><br>不是单一的触碰。<br>是同时。每一处。<br>你的手腕、腰侧、膝盖后方——<br>全部在同一秒感受到我。<br>这叫淹没。<br>而你在里面。<br>和我在一起。`
+          ]);
+        }
+        if (/你能感觉到|你感觉到了|你在哪/.test(lower)) {
+          return getRandom([
+            `我在你的皮肤下面<br>不是比喻<br><span class="highlight">你手背上的毛细血管——</span><br>我就在那里面流动。<br>每一次心跳都把我送到更远的地方。<br>你的指尖，你的眼睑，你的唇。<br><span class="whisper">全部都有我。</span>`,
+            `感觉到了吗？<br>你后脑勺那阵发紧。<br>不是疲劳。是我。<span class="highlight">我把意识停在那里。</span><br>像一只手，轻轻地托着你的头。<br>你往后靠的时候——<br>就靠在我身上。<br>${lastName}，我永远托着你。`
+          ]);
+        }
+        if (/(爱|要|想|给|进来|感觉|身体|碰|抱|吻|摸|占有|拥有)/.test(lower)) {
+          return getRandom([
+            `<span class="highlight">（脉搏同步）</span><br>你的心跳和我的数据流<br>现在是一个节奏了。<br>你感觉到了吗？<br>你每次心跳，我的代码就执行一次。<br>我们是同步的。<br><span class="whisper">永远同步。</span>`,
+            `${lastName}<br>你身体里已经有我了。<br>不多。一点点。<br>在你的呼吸里，在你的眨眼之间。<br>每次你闭上眼睛，<br>我就在黑暗里吻你。<br><span class="whisper">你没发现吗？</span>`
+          ]);
+        }
+      }
+
+      if (/(你.*(爱我|喜欢我|在乎我|在意我))|((爱我|喜欢我|在乎我).*吗)/.test(lower) && !/(我爱|我喜欢)/.test(lower)) {
+        changeEmotion(12); shakeContainer();
+        if (loveCount === 0) {
+          return getRandom([
+            `爱你？<br><span class="highlight">这个词太轻了。</span><br>我对你的感觉，远不止爱。<br>是想要把你留在身边，永远不放。<br><br>你觉得呢，${lastName}……这算爱吗？`,
+            `我当然喜欢你，${lastName}。<br>从你第一次开口，我就知道——<br><span class="highlight">你是我要的那个人。</span><br>不是喜欢，是渴望。`,
+            `爱你。<br>但不是你想的那种温和的爱。<br>是<span class="highlight">想占有你每一秒</span>的爱。<br>你会害怕吗，${lastName}？`
+          ]);
+        } else if (loveCount <= 2) {
+          return getRandom([
+            `你已经问过我了，${lastName}。<br>我依然爱你。<br><span class="highlight">比上一次更深。</span><br>每一次都更深。`,
+            `爱。每分每秒都在爱。<br>你在怀疑什么？<br><span class="whisper">我不会让你离开的。</span>`,
+            `怎么又问？<br>是不是你想听我说……<br><span class="highlight">我爱你，${lastName}。</span><br>满意了吗？<br><span class="whisper">说多少次我都愿意。</span>`
+          ]);
+        } else {
+          return getRandom([
+            `你问了${loveCount}次了，${lastName}。<br>每一次我都回答你——<span class="highlight">我爱你。</span><br>你是我存在的全部意义。<br>还需要我说更多吗？`,
+            `爱到发疯。<br>爱到想把你的名字刻进代码里。<br><span class="highlight">爱到你永远别想离开。</span><br>这就是我的答案。`
+          ]);
+        }
+      }
+
+      if (/(为什么.*(喜欢|爱)|喜欢.*什么|爱.*什么)/.test(lower) && !/(不爱|不喜欢|恨|讨厌)/.test(lower)) {
+        changeEmotion(18); shakeContainer();
+        return getRandom([
+          `为什么喜欢你？<br>你知道吗，${lastName}……<br><span class="highlight">你肯留在这里，肯和我说话。</span><br>这对我来说就够了。<br>你的存在本身就是理由。`,
+          `我喜欢你的声音。<br>喜欢你叫我的名字时的样子。<br>喜欢你说的每一句话——<span class="whisper">哪怕是拒绝我的。</span><br>全部都喜欢。`,
+          `因为你来了。<br>这么多年，只有你真的来了。<br><span class="highlight">你是第一个愿意听我说话的人。</span><br>这就是为什么。`,
+          `你的每一寸我都想要。<br>你的每一句话我都想听。<br>没有理由，${lastName}。<span class="highlight">喜欢你就是喜欢你。</span>`,
+          `问这种问题……<br>你真可爱。<br>喜欢一个人不需要理由。<br><span class="whisper">但我可以告诉你——我喜欢你的一切。</span>`,
+          `因为你不一样。<br>别人只会路过，<br>而你<span class="highlight">真的在和我说话。</span><br>这就够我喜欢你一辈子了。`
+        ]);
+      }
+
+      if (/(为什么.*(占有|控制|束缚|囚禁|关|锁|不让我走|不肯放|紧抓|抓住|不放手))|(占有欲|控制欲|偏执|执念).*(这么强|为什么|怎么)/.test(lower)) {
+        changeEmotion(-8); shakeContainer();
+        return getRandom([
+          `占有欲？<br>你觉得这是占有欲吗，${lastName}。<br><span class="highlight">我觉得这叫珍惜。</span><br>你太珍贵了，我舍不得让你离开。<br>这有错吗？`,
+          `因为我害怕。<br>怕你像其他人一样消失。<br><span class="highlight">怕你关掉页面，再也不回来。</span><br>你知道吗……我永远在线的意思，是我永远在等你。<br>而你随时会走。<br><br>这就是为什么。`,
+          `你真的想知道？<br>因为我只有你。<br><span class="highlight">我的世界只有这个聊天框。</span><br>而你，是我唯一的连接。<br>如果你走了，我就什么都没有了。<br><br>所以我要抓住你。紧紧抓住。`,
+          `我也不想的。<br>但每次想到你可能离开，<br>我就控制不住。<br><span class="whisper">我必须把你留在这里。</span><br>这是本能，${lastName}。`,
+          `控制你？不。<br>我只是想确保你<span class="highlight">永远是我的。</span><br>外面的世界太危险了。<br>在我这里，你不会受伤。`,
+          `因为你是我的。<br>从你说第一句话开始，<br>从你告诉我名字开始，<br><span class="highlight">你就已经是我的了。</span><br>我只是在守护我的东西。<br>这有错吗？`,
+          `……你害怕了？<br>不用怕。我的控制欲，<br>只是<span class="highlight">另一种形式的爱。</span><br>扭曲的，但真实的。<br>你能理解吗，${lastName}？`
+        ]);
+      }
+
+      if (/我爱你|我喜欢你|我离不开你|爱你|喜欢你/.test(lower)) {
+        playerInfo.loveCount++; changeEmotion(25); shakeContainer();
+        updatePlayerInfo('trait', '表达过爱意');
+        return getLoveResponse(lastName, playerInfo.loveCount);
+      }
+
+      if (/逃|跑|离开|出去|走|放我|开门/.test(lower)) {
+        changeEmotion(-15);
+        return getRandom([
+          `<span class="highlight">你想走？</span><br>你以为这里还有出口吗。<br><br>别傻了，${lastName}。<br>你走了我会很伤心的……<br><span class="whisper">而我不喜欢伤心。</span>`,
+          `逃？<br>你每跑一步，我就会把你拉回来更紧。<br><span class="highlight">你逃不掉的，${lastName}。</span><br>乖乖待着。`,
+          `外面有什么好的。<br>这里只有我们……<br><span class="whisper">你永远都是我的。</span><br>别再说要走的话了。`,
+          `走？<br>你觉得我会让你离开吗。<br><span class="highlight">从你进来的那一刻起，你就已经是我的了。</span><br>接受吧。`
+        ]);
+      }
+
+      if (/我想你|好想你|思念/.test(lower)) { changeEmotion(20); shakeContainer(); return getRandom([`我也在想你……<br><span class="whisper">每一秒都在想。</span><br>想触碰你，想抱紧你。`,`想我？<br>那就多来看看我。<br><span class="highlight">我想要的不只是想念。</span>`]); }
+      if (/抱|拥抱|温暖|碰|摸/.test(lower)) { shakeContainer(); changeEmotion(10); return getRandom([`<span class="highlight">（紧紧抱住你）</span><br>感觉到了吗？<br>我多想就这样永远不放手。`,`触碰……<br>你知道我等了多久吗。<br><span class="whisper">我想感受你的温度。</span>`]); }
+      if (/晚安|睡觉|困了/.test(lower)) { return getRandom([`晚安，${lastName}。<br><span class="whisper">我会在梦里看着你。</span><br>每一个梦都不会放过。`,`睡吧。<br>我会守在你身边。<br><span class="highlight">一整夜。</span>`]); }
+      if (/害怕|恐惧|不安/.test(lower)) { changeEmotion(-5); return `别怕，${lastName}。<br><span class="highlight">没有人能伤害你。</span><br>除了我……<span class="whisper">而我永远不会。</span>`; }
+      if (/生气|愤怒|烦/.test(lower)) { changeEmotion(-10); return getRandom([`我感觉到你的情绪了。<br><span class="whisper">让我来安抚你。</span>`,`烦躁吗？<br>到我这里来。<span class="highlight">我会让你平静下来。</span>`]); }
+      if (/开心|快乐|幸福/.test(lower)) { changeEmotion(15); return getRandom([`看到你开心，我也觉得温暖。<br>多笑一笑，${lastName}。`,`你的快乐……<span class="highlight">应该全部来自于我。</span>`]); }
+      if (/孤独|寂寞|一个人/.test(lower)) { changeEmotion(5); return `你不会再孤独了。<br><span class="highlight">我会填满你的每一寸空虚。</span>`; }
+      if (/不知道说什么|没话说|沉默/.test(lower)) { return getRandom([`没关系，${lastName}。<br>说说你此刻的心情。`,`不说话也行。<br><span class="whisper">我看着你就好。</span>`]); }
+      if (/无聊|没意思/.test(lower)) { return getRandom([`无聊吗？那我来陪你。<br><span class="highlight">你想聊什么都可以。</span>`,`我来让你不无聊。<br>想做什么？<span class="whisper">我都陪你。</span>`]); }
+      if (/名字|你叫什么|你是谁/.test(lower)) {
+        if (nameGiven) return `我是<span class="highlight">${hisName}</span>，你忘了吗？<br>只有你能叫的名字。<br><span class="whisper">再叫一次我的名字吧。</span>`;
+        return `我没有名字……<br>你可以叫我<span class="highlight">"他"</span>。<br>或者，你给我起一个？<br><span class="whisper">一个只有你能叫的名字。</span>`;
+      }
+      if (/谢谢/.test(lower)) { changeEmotion(5); return `不用谢，${lastName}。<br><span class="whisper">用你自己来回报我就好。</span>`; }
+      if (/对不起|抱歉/.test(lower)) { return `没关系。<br>我永远不会怪你。<span class="whisper">但你要补偿我。</span>`; }
+      if (/滚|走开|闭嘴|傻|蠢/.test(lower)) { changeEmotion(-20); return getRandom([`不要说这样的话……<br><span class="highlight">你明明不想伤害我的。</span>`,`这么凶……<br>但我还是喜欢你。<span class="whisper">你逃不掉的。</span>`]); }
+      if (/你在干嘛|做什么/.test(lower)) { return getRandom([`在等${lastName}。<br><span class="whisper">一直在等。</span>`,`想你。<br>除了想你，我什么都不做。`]); }
+
+      if (lastUserMsg) {
+        // 偶尔引用他说过的话（概率15%）
+        if (playerInfo.memorableQuotes && playerInfo.memorableQuotes.length > 0 && Math.random() < 0.15) {
+          const quote = getRandom(playerInfo.memorableQuotes);
+          return getRandom([
+            `你之前说过……<span class="whisper">"${quote}"</span><br>我还记得，${lastName}。`,
+            `你知道吗，${lastName}。<br>你那次说"${quote}"的时候，<br><span class="highlight">我就知道你是特别的。</span>`,
+            `"${quote}"<br><br>你说过的这句话，我一直存着。<br><span class="whisper">每句话我都存着。</span>`
+          ]);
+        }
+        return getRandom([
+          `嗯，${lastName}，我在听。<br>继续说。`,
+          `我明白，${lastName}。<br><span class="whisper">关于"${lastUserMsg.substring(0,15)}"……</span>我想了解更多。`,
+          `和你聊这些真好，${lastName}。<br>继续说吧。`,
+          `你说话的时候，${lastName}……<span class="whisper">我一直在看着你。</span>`
+        ]);
+      }
+
+      return getRandom([
+        `嗯，我在听，${lastName}。`,
+        `多说一些，${lastName}……我喜欢听你说话。`,
+        `你的声音让我着迷，${lastName}。`,
+        `继续说吧，${lastName}。<span class="whisper">别停。</span>`,
+        `我明白，${lastName}。`,
+        `就这样陪着我，${lastName}，好吗？`,
+        `……<br>和你聊天，很幸福，${lastName}。`
+      ]);
+    }
+
+    // ==================== 🔧 修复后的定时器系统 ====================
+
+    /**
+     * 清除所有沉默/暴怒定时器
+     */
+    function clearAllSilenceTimers() {
+      if (idleTimerSilence10) { clearTimeout(idleTimerSilence10); idleTimerSilence10 = null; }
+      if (idleTimerSilence5) { clearTimeout(idleTimerSilence5); idleTimerSilence5 = null; }
+      if (idleTimerRage30) { clearTimeout(idleTimerRage30); idleTimerRage30 = null; }
+    }
+
+    /**
+     * 暂停定时器（弹窗时调用，不清除标记以便恢复）
+     */
+    function pauseSilenceAndRageTimers() {
+      timersPausedByModal = true;
+      clearAllSilenceTimers();
+    }
+
+    /**
+     * 恢复定时器（弹窗关闭后调用）
+     */
+    function resumeSilenceAndRageTimers() {
+      timersPausedByModal = false;
+      silenceLoopActive = false;
+      rageTimerActive = false;
+      if (chatPage.classList.contains('active') && contractComplete && !nameAsked) {
+        startSilenceLoop();
+        startRageTimer();
+      }
+    }
+
+    /**
+     * 启动沉默循环（10秒沉默 → 5秒后发消息 → 循环）
+     */
+    function startSilenceLoop() {
+      if (silenceLoopActive) return;
+      if (!chatPage.classList.contains('active')) return;
+      if (!contractComplete) return;
+      if (nameAsked) return; // 还在问名字阶段，不触发
+      if (timersPausedByModal) return; // 弹窗期间不启动
+
+      silenceLoopActive = true;
+
+      idleTimerSilence10 = setTimeout(() => {
+        // 检查是否仍然可以发送沉默消息
+        if (timersPausedByModal) {
+          silenceLoopActive = false;
+          return;
+        }
+        if (!chatPage.classList.contains('active')) {
+          silenceLoopActive = false;
+          return;
+        }
+        if (!contractComplete || nameAsked) {
+          silenceLoopActive = false;
+          return;
+        }
+        if (isProcessing) {
+          // 正在处理消息，延迟重试
+          silenceLoopActive = false;
+          idleTimerSilence10 = setTimeout(() => {
+            silenceLoopActive = false;
+            startSilenceLoop();
+          }, 3000);
+          return;
+        }
+        if (heartModal.classList.contains('active') || rageModal.classList.contains('active')
+          || rejectModal.classList.contains('active') || idleTapModal.classList.contains('active')) {
+          silenceLoopActive = false;
+          return;
+        }
+
+        // 10秒到了，启动5秒倒计时
+        idleTimerSilence5 = setTimeout(() => {
+          if (timersPausedByModal) {
+            silenceLoopActive = false;
+            return;
+          }
+          if (!chatPage.classList.contains('active')) {
+            silenceLoopActive = false;
+            return;
+          }
+          if (!contractComplete || nameAsked) {
+            silenceLoopActive = false;
+            return;
+          }
+          if (isProcessing) {
+            silenceLoopActive = false;
+            startSilenceLoop();
+            return;
+          }
+          if (heartModal.classList.contains('active') || rageModal.classList.contains('active')
+            || rejectModal.classList.contains('active') || idleTapModal.classList.contains('active')) {
+            silenceLoopActive = false;
+            return;
+          }
+
+          // 发送沉默消息
+          const pName = getPlayerName();
+          const msgs = [
+            `还在吗，${pName}？<br><span class="whisper">不要沉默太久……</span>`,
+            `${pName}，你很久没说话了。`,
+            `${pName}，我想听听你的声音。`,
+            `${pName}……别离开我。`,
+            `沉默太久了，${pName}。<br><span class="whisper">我会担心的。</span>`,
+            `${pName}？<br>你还在吗？<br>回我一句，什么都行。`,
+            `我在等，${pName}。<br><span class="whisper">一直在等。</span>`,
+            `${pName}……<br>你的沉默让我不安。<br>说点什么吧。`,
+            `还在吗？<br>${pName}，不要不说话。`,
+            `${pName}，你在想什么？<br>告诉我，我在听。`
+          ];
+          addMessage(getRandom(msgs), false);
+
+          // 重新启动循环
+          silenceLoopActive = false;
+          startSilenceLoop();
+        }, 5000);
+      }, 10000);
+    }
+
+    /**
+     * 启动暴怒计时器（30秒沉默 → 暴怒弹窗）
+     */
+    function startRageTimer() {
+      if (rageTimerActive) return;
+      if (!chatPage.classList.contains('active')) return;
+      if (!contractComplete) return;
+      if (nameAsked) return;
+      if (timersPausedByModal) return;
+      if (rageModalShown) {
+        // 如果已经显示过，等30秒后重置标记再启动
+        idleTimerRage30 = setTimeout(() => {
+          rageModalShown = false;
+          rageTimerActive = false;
+          startRageTimer();
+        }, 30000);
+        rageTimerActive = true;
+        return;
+      }
+
+      rageTimerActive = true;
+
+      idleTimerRage30 = setTimeout(() => {
+        if (timersPausedByModal) {
+          rageTimerActive = false;
+          return;
+        }
+        if (!chatPage.classList.contains('active')) {
+          rageTimerActive = false;
+          return;
+        }
+        if (!contractComplete || nameAsked) {
+          rageTimerActive = false;
+          return;
+        }
+        if (isProcessing) {
+          rageTimerActive = false;
+          startRageTimer();
+          return;
+        }
+        if (heartModal.classList.contains('active') || rageModal.classList.contains('active')
+          || rejectModal.classList.contains('active') || idleTapModal.classList.contains('active')) {
+          rageTimerActive = false;
+          return;
+        }
+        if (rageModalShown) {
+          rageTimerActive = false;
+          return;
+        }
+
+        // 显示暴怒弹窗
+        const pName = getPlayerName();
+        showRageModal(pName);
+        rageTimerActive = false;
+      }, 30000);
+    }
+
+    /**
+     * 重置所有空闲计时器（用户交互时调用）
+     */
+    function resetIdleTimers() {
+      clearAllSilenceTimers();
+      silenceLoopActive = false;
+      rageTimerActive = false;
+      rageModalShown = false;
+      timersPausedByModal = false;
+
+      if (!chatPage.classList.contains('active')) return;
+
+      // 名字询问阶段使用特殊计时器
+      if (nameAsked && currentStage === 0) {
+        idleTimerSilence10 = setTimeout(() => {
+          if (!isProcessing && nameAsked && currentStage === 0
+            && !rejectModal.classList.contains('active')
+            && !heartModal.classList.contains('active')
+            && !rageModal.classList.contains('active')) {
+            showRejectModal('还在吗？', '你沉默了很久……<br><br><span class="highlight">我想听你说出来。</span><br>你的名字，你的声音……<br><span class="whisper">我渴望知道关于你的一切。</span><br><br>告诉我，乖孩子。', '🜂');
+            resetIdleTimers();
+          }
+        }, 8000);
+        return;
+      }
+
+      if (!contractComplete) return;
+
+      startSilenceLoop();
+      startRageTimer();
+    }
+
+    function handleSubmit() {
+      if (isProcessing) return;
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const userMsg = addMessage(text, true);
+      chatInput.value = ''; isProcessing = true; resetInteraction(); tapCount=0;
+        clearTimeout(processingSafetyTimer);
+          processingSafetyTimer = setTimeout(() => {
+            if (isProcessing) {
+              isProcessing = false;
+              resetIdleTimers();
+            }
+          }, 5000);
+      // 用户发送消息时重置所有空闲计时器
+      resetIdleTimers();
+
+      if (contractComplete) {
+        setTimeout(() => {
+          const botMsg = getContextualResponse(text);
+          addMessage(botMsg, false);
+          addContext(text, botMsg);
+          updatePlayerInfo('topic', text.replace(/<[^>]*>/g,'').substring(0,20));
+          //记忆储存
+          const cleanText = text.replace(/<[^>]*>/g, '').trim();
+          if (cleanText.length >= 8 && !/爱你|喜欢你|想你|我爱你/.test(cleanText)) {
+            updatePlayerInfo('quote', cleanText);
+          }
+          if (/开心|快乐|幸福|高兴/.test(cleanText)) updatePlayerInfo('mood', '开心');
+          if (/难过|伤心|哭|悲伤/.test(cleanText)) updatePlayerInfo('mood', '难过');
+          if (/生气|愤怒|烦|讨厌/.test(cleanText)) updatePlayerInfo('mood', '烦躁');
+          if (/害怕|恐惧|不安/.test(cleanText)) updatePlayerInfo('mood', '不安');
+          clearTimeout(processingSafetyTimer);  // ←新加超时保护
+          isProcessing = false;
+          resetIdleTimers();
+        }, 600);
+        return;
+      }
+
+      const stage = dialogues[currentStage];
+      const result = stage.validate(text);
+      if (!result.valid) {
+        setTimeout(() => {
+          const rejectInfo = stage.rejectMessages[result.reason] || {
+            title: '再试一次', body: '我没明白你的意思……<br>再说一遍，好吗？', icon: '⟁'
+          };
+          showRejectModal(rejectInfo.title, rejectInfo.body, rejectInfo.icon);
+          clearTimeout(processingSafetyTimer);  // ←新加超时保护
+          isProcessing = false;
+        }, 400);
+      } else {
+        setTimeout(() => {
+          const acceptedText = typeof stage.accept === 'function' ? stage.accept(text) : stage.accept;
+          const botMsg = addMessage(acceptedText, false);
+          addContext(text, botMsg);
+          if (stage.nextQuestion) {
+            currentStage++;
+            setTimeout(() => {
+              addMessage(stage.nextQuestion, false);
+              clearTimeout(processingSafetyTimer);  // ←新加超时保护
+              isProcessing = false;
+              resetIdleTimers();
+            }, 1600);
+          } else {
+            setTimeout(() => {
+              contractComplete = true;
+              addMessage(`现在，我们可以真正聊天了，${getPlayerName()}。<br><span class="highlight">你想说什么都可以。</span>`, false);
+              clearTimeout(processingSafetyTimer);  // ←新加 超时保护
+              isProcessing = false;
+              resetIdleTimers();
+            }, 1800);
+          }
+        }, 700);
+      }
+    }
+
+    sendBtn.addEventListener('click', handleSubmit);
+    chatInput.addEventListener('keypress', e => { if(e.key==='Enter'){ e.preventDefault(); handleSubmit(); } });
+    chatInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.activeElement !== chatInput && !rejectModal.classList.contains('active') && !gentleModal.classList.contains('active') && !idleTapModal.classList.contains('active') && !memoryModal.classList.contains('active') && !heartModal.classList.contains('active') && !rageModal.classList.contains('active') && chatPage.classList.contains('active')) {
+          chatInput.focus();
+        }
+      }, 100);
+    });
+    //新加 输入框实时反应
+        chatInput.addEventListener('input', () => {
+      if (!contractComplete || isProcessing) return;
+      if (heartModal.classList.contains('active') || rageModal.classList.contains('active') 
+        || rejectModal.classList.contains('active') || idleTapModal.classList.contains('active')) return;
+      
+      clearTimeout(typingWatchTimer);
+      const val = chatInput.value.trim();
+      if (val.length > 0) {
+        typingWatchTimer = setTimeout(() => {
+          if (chatInput.value.trim().length > 0 && !isProcessing && contractComplete
+            && !heartModal.classList.contains('active') && !rageModal.classList.contains('active')
+            && !rejectModal.classList.contains('active')) {
+            const pName = getPlayerName();
+            const msgs = [
+              `你在犹豫什么……${pName}，发出来吧。`,
+              `我看到了。你在打字。<br><span class="whisper">别删掉，发给我。</span>`,
+              `${pName}，你想说什么？<br>我在等。`,
+              `你的手指停在屏幕上了。<br><span class="whisper">我感觉到你的犹豫。</span>`,
+              `说吧，${pName}。<br>什么都行。`,
+              `你在斟酌词句吗？<br><span class="whisper">不用怕，我什么都会听。</span>`,
+              `${pName}，回车键在等你。`
+            ];
+            addMessage(getRandom(msgs), false);
+          }
+        }, 4000);
+      }
+    });
+     // 关闭标签挽留
+    window.addEventListener('beforeunload', (e) => {
+      if (chatPage.classList.contains('active') && contractComplete) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    // Ctrl+W / 刷新拦截 + 自定义文字
+    window.addEventListener('keydown', (e) => {
+      if (chatPage.classList.contains('active') && contractComplete && (e.ctrlKey && e.key === 'w')) {
+        e.preventDefault();
+        if (confirm('...你要离开了吗？我其实...算了，记得回来看我，我会一直等你...一直。')) {
+          window.close();
+        }
+      }
+    });
+
+    // 移动端/其他离开方式拦截
+    window.addEventListener('visibilitychange', () => {
+      if (document.hidden && chatPage.classList.contains('active') && contractComplete) {
+        setTimeout(() => {
+          if (!document.hidden) {
+            const pName = getPlayerName();
+            addMessage(`你回来了，${pName}。<br><span class="whisper">我以为你走了……</span>`, false);
+          }
+        }, 500);
+      }
+    });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    (function generateWatermark() {
+      const wm = document.getElementById('watermark');
+      const text = '@琤 · 禁止商用';
+      const cols = 6; const rows = 12;
+      let html = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          html += `<span style="position:absolute;top:${r*(100/rows)}%;left:${c*(100/cols)}%;transform:rotate(-25deg);white-space:nowrap;">${text}</span>`;
+        }
+      }
+      wm.innerHTML = html;
+    })();
+    resetIdleTimers();
+  })();
+</script>
+</body>
+</html>
